@@ -1,0 +1,26 @@
+workflows:
+  starfold-ios:
+    name: Build Starfold IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: "27.2"
+    scripts:
+      - name: Build iOS
+        script: |
+          xcodebuild \
+            -project Starfold.xcodeproj \
+            -scheme StarfoldiOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Create IPA
+        script: |
+          mkdir -p Payload
+          ditto build/Build/Products/Release-iphoneos/*.app Payload/Starfold.app
+          zip -qry Starfold.ipa Payload
+    artifacts:
+      - Starfold.ipa

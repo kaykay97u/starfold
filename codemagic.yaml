@@ -2,10 +2,13 @@ workflows:
   starfold-ios:
     name: Build Starfold IPA
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 45
     environment:
       xcode: "27.1"
     scripts:
+      - name: Install Metal Toolchain
+        script: |
+          xcodebuild -downloadComponent MetalToolchain
       - name: Build iOS
         script: |
           xcodebuild \
@@ -19,8 +22,10 @@ workflows:
             build
       - name: Create IPA
         script: |
+          set -e
           mkdir -p Payload
           ditto build/Build/Products/Release-iphoneos/*.app Payload/Starfold.app
           zip -qry Starfold.ipa Payload
+          unzip -t Starfold.ipa
     artifacts:
       - Starfold.ipa

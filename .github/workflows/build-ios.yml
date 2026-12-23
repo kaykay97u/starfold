@@ -1,0 +1,44 @@
+name: Build Starfold IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project Starfold.xcodeproj \
+            -scheme StarfoldiOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          ditto build/Build/Products/Release-iphoneos/*.app Payload/Starfold.app
+          zip -qry Starfold.ipa Payload
+          unzip -t Starfold.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Starfold-iOS
+          path: Starfold.ipa
+          retention-days: 7
+          if-no-files-found: error
